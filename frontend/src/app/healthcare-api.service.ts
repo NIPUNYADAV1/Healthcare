@@ -55,7 +55,8 @@ export interface Prescription {
 @Injectable({ providedIn: 'root' })
 export class HealthcareApiService {
   private readonly http = inject(HttpClient);
-  private readonly baseUrl = 'http://localhost:5097/api';
+  private readonly baseUrl = '/api';
+
 
   getDoctors(): Observable<Doctor[]> {
     return this.http.get<Doctor[]>(`${this.baseUrl}/doctors`);

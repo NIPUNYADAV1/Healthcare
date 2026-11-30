@@ -42,17 +42,14 @@ builder.Services.AddDbContext<HealthcareDbContext>(options =>
 });
 
 // CORS configuration
-builder.Services.AddCors(options =>
-    options.AddPolicy("Angular", policy =>
-        policy.WithOrigins(
-                "http://localhost:4200",
-                "https://healthcare-frontend-one-pi.vercel.app"
-            )
-            .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials()
+builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
+    policy.WithOrigins(
+        "http://localhost:4200",
+        "https://healthcare-frontend-one-pi.vercel.app"
     )
-);
+    .AllowAnyHeader()
+    .AllowAnyMethod()
+    .AllowCredentials()));
 
 // Cookie authentication
 builder.Services
