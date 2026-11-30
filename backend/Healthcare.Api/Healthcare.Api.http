@@ -1,0 +1,43 @@
+@Healthcare.Api_HostAddress = http://localhost:5097
+
+GET {{Healthcare.Api_HostAddress}}/api/doctors
+Accept: application/json
+
+###
+
+GET {{Healthcare.Api_HostAddress}}/api/doctors/1/slots
+Accept: application/json
+
+###
+
+POST {{Healthcare.Api_HostAddress}}/api/patient-auth/login
+Content-Type: application/json
+
+{
+  "email": "alex@example.com",
+  "password": "Carepoint123!"
+}
+
+###
+
+POST {{Healthcare.Api_HostAddress}}/api/appointments/payment-order
+Content-Type: application/json
+
+{
+  "slotId": 1
+}
+
+### Confirm Razorpay Test Mode payment using checkout callback values
+POST {{Healthcare.Api_HostAddress}}/api/appointments/confirm-payment
+Content-Type: application/json
+
+{
+  "razorpayOrderId": "order_id_from_checkout",
+  "razorpayPaymentId": "payment_id_from_checkout",
+  "razorpaySignature": "signature_from_checkout"
+}
+
+###
+
+GET {{Healthcare.Api_HostAddress}}/api/appointments
+Accept: application/json

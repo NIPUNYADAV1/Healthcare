@@ -1,0 +1,282 @@
+<div class="page-shell">
+  <header class="topbar">
+    <a class="brand" href="#" (click)="$event.preventDefault(); showPatientPortal()">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M16 27s-10-5.8-10-13a5.8 5.8 0 0 1 10-4 5.8 5.8 0 0 1 10 4c0 7.2-10 13-10 13Z" />
+          <path d="M10.5 16h3.2l1.6-3.3 2.4 6 1.7-3h2.1" />
+        </svg>
+      </span>
+      <span class="brand-copy">care<span>point</span><small>HEALTH & WELLNESS</small></span>
+    </a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <button [class.active]="view === 'patient'" (click)="showPatientPortal()">Find a doctor</button>
+      <button [class.active]="view === 'doctor'" (click)="showDoctorPortal()">For clinicians <span class="nav-arrow">↗</span></button>
+    </nav>
+    <div class="topbar-note"><span class="secure-dot"></span> Your care, connected</div>
+  </header>
+
+  <main>
+    @if (view === 'patient') {
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-line"></span> A better way to feel better</div>
+          <h1>Care that fits<br />your <em>life.</em></h1>
+          <p>Find the right specialist, choose a time that works, and take your next step toward feeling your best.</p>
+          <div class="hero-meta">
+            <span class="avatar-stack"><i>MC</i><i>AM</i><i>EB</i></span>
+            <span>Care from people who <strong>care.</strong></span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-circle">
+            <svg viewBox="0 0 220 220" fill="none">
+              <path d="M109 181s-67-39-67-87a39 39 0 0 1 67-27 39 39 0 0 1 67 27c0 48-67 87-67 87Z" fill="#DCEFE8" />
+              <path d="M70 111h21l10-21 17 42 13-25h20" stroke="#1B765E" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="163" cy="58" r="13" fill="#E9A879" />
+              <circle cx="54" cy="151" r="9" fill="#E9A879" />
+            </svg>
+          </div>
+          <div class="float-card float-card-top"><span class="float-icon">✦</span><span><b>Care made personal</b><small>Every step of the way</small></span></div>
+          <div class="float-card float-card-bottom"><span class="availability-dot"></span><span><b>Appointments available</b><small>Choose a time that works for you</small></span></div>
+          <span class="art-spark spark-one">✳</span><span class="art-spark spark-two">✦</span>
+        </div>
+        <div class="hero-bottom">
+          <span>SCROLL TO FIND YOUR CARE</span><span class="scroll-line"></span>
+        </div>
+      </section>
+
+      <section class="content-section directory-section" id="doctors">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> Your care team</div>
+            <h2>Meet your <em>people.</em></h2>
+          </div>
+          <p>Thoughtful experts. Real conversations.<br />Care that starts with listening.</p>
+        </div>
+
+        <div class="directory-layout">
+          <aside class="filter-panel">
+            <div class="filter-title"><span>Find your specialist</span><span class="filter-count">{{ filteredDoctors().length | number: '2.0' }}</span></div>
+            <label class="search-field">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input aria-label="Search doctors" placeholder="Name, specialty, or location" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+              @if (search()) { <button class="clear-search" aria-label="Clear search" (click)="search.set('')">×</button> }
+            </label>
+            <label class="filter-label" for="specialty">SPECIALTY</label>
+            <select id="specialty" [ngModel]="specialtyFilter()" (ngModelChange)="specialtyFilter.set($event)">
+              <option value="">All specialties</option>
+              @for (specialty of specialties; track specialty) { <option [value]="specialty">{{ specialty }}</option> }
+            </select>
+            <label class="filter-label" for="location">LOCATION</label>
+            <select id="location" [ngModel]="locationFilter()" (ngModelChange)="locationFilter.set($event)">
+              <option value="">All locations</option>
+              @for (location of locations; track location) { <option [value]="location">{{ location }}</option> }
+            </select>
+            <div class="filter-foot"><span class="secure-dot"></span> Your search stays on this page</div>
+          </aside>
+
+          <div class="doctor-results">
+            @if (loadingDoctors) {
+              <div class="empty-state"><span class="loader"></span><p>Finding your care team...</p></div>
+            } @else if (filteredDoctors().length === 0) {
+              <div class="empty-state"><span class="empty-icon">⌕</span><h3>No matches just yet</h3><p>Try a different specialty, location, or search term.</p></div>
+            } @else {
+              <div class="doctor-grid">
+                @for (doctor of filteredDoctors(); track doctor.id; let i = $index) {
+                  <article class="doctor-card" [class.doctor-card-selected]="selectedDoctorId() === doctor.id">
+                    <div class="doctor-card-top">
+                      <div class="doctor-avatar" [class]="'doctor-avatar tone-' + (i % 4)">{{ initials(doctor.name) }}</div>
+                      <span class="rating"><span>★</span> {{ doctor.rating.toFixed(1) }}</span>
+                    </div>
+                    <div class="doctor-specialty">{{ doctor.specialty }}</div>
+                    <h3>{{ doctor.name }}</h3>
+                    <p class="doctor-credentials">{{ doctor.credentials }} <span>·</span> {{ doctor.experienceYears }} years experience</p>
+                    <div class="doctor-location"><span aria-hidden="true">⌖</span> {{ doctor.location }}</div>
+                    <p class="doctor-bio">{{ doctor.biography }}</p>
+                    <button class="button button-outline doctor-select" (click)="selectDoctor(doctor)">
+                      {{ selectedDoctorId() === doctor.id ? 'Selected' : 'View availability' }}
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        @if (selectedDoctor; as doctor) {
+          <section class="booking-panel" aria-labelledby="booking-title">
+            <div class="booking-heading">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> Make it a date</div>
+                <h2 id="booking-title">Book with <em>{{ lastName(doctor.name) }}.</em></h2>
+              </div>
+              <p>Pick a time that works for you.<br />You can reschedule any time.</p>
+            </div>
+            @if (slots().length === 0) {
+              <div class="no-slots">No upcoming times are available. Please check back soon.</div>
+            } @else {
+              <div class="slot-list" aria-label="Available appointment times">
+                @for (slot of slots(); track slot.id) {
+                  <button class="slot-chip" [class.slot-chip-active]="selectedSlotId() === slot.id" (click)="selectedSlotId.set(slot.id)">
+                    <span>{{ slot.startTime | date: 'EEE, MMM d' }}</span>
+                    <strong>{{ slot.startTime | date: 'h:mm a' }}</strong>
+                  </button>
+                }
+              </div>
+              @if (patientName()) {
+                <div class="booking-confirm">
+                  <div class="booking-account"><span class="account-check">✓</span><span>Booking as <strong>{{ patientName() }}</strong><small>{{ patientEmail() }}</small></span></div>
+                  <button class="button button-primary" (click)="bookAppointment()" [disabled]="booking || !selectedSlotId()">
+                    {{ booking ? 'Opening Razorpay Test Mode...' : 'Pay ₹500 and book' }} <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+                <p class="privacy-note">Razorpay Test Mode · INR 500 · Test credentials only; no real charge is made.</p>
+              } @else {
+                <div class="booking-signin">
+                  <span class="lock-icon" aria-hidden="true">⌑</span>
+                  <span>Sign in to your patient account to book this time and keep your health records private.</span>
+                  <a href="#patient-account">Sign in or create an account <span aria-hidden="true">→</span></a>
+                </div>
+              }
+              <p class="privacy-note"><span class="lock-icon" aria-hidden="true">⌑</span> Your care history is private to your patient account.</p>
+            }
+          </section>
+        }
+      </section>
+
+      <section class="content-section records-section">
+        <div class="records-intro">
+          <div class="eyebrow"><span class="eyebrow-line"></span> The whole picture</div>
+          <h2>Your care,<br /><em>all in one place.</em></h2>
+          <p>Keep up with upcoming visits and your prescription history. Sign in to your patient account to see your personal records.</p>
+        </div>
+        <div class="records-content">
+          <div class="patient-account" id="patient-account">
+            @if (patientName()) {
+              <div class="account-signed-in">
+                <div><span class="secure-dot"></span><span>Signed in as <strong>{{ patientName() }}</strong><small>{{ patientEmail() }}</small></span></div>
+                <button class="button button-outline" (click)="logoutPatient()">Sign out <span>↗</span></button>
+              </div>
+            } @else {
+              <form class="account-form" (ngSubmit)="authenticatePatient()">
+                <div class="account-form-heading">
+                  <div class="eyebrow"><span class="eyebrow-line"></span> Your private care space</div>
+                  <h3>{{ patientAuthMode === 'login' ? 'Welcome back.' : 'Let’s get started.' }}</h3>
+                  <p>{{ patientAuthMode === 'login' ? 'Sign in to view your records and book an appointment.' : 'Create an account to keep your appointments and prescriptions private.' }}</p>
+                </div>
+                @if (patientAuthMode === 'register') {
+                  <label><span>YOUR NAME</span><input name="accountName" [(ngModel)]="accountName" autocomplete="name" placeholder="How should we address you?" required /></label>
+                }
+                <label><span>EMAIL ADDRESS</span><input name="accountEmail" [(ngModel)]="accountEmail" type="email" autocomplete="email" placeholder="you@example.com" required /></label>
+                <label><span>PASSWORD</span><input name="accountPassword" [(ngModel)]="accountPassword" type="password" [attr.autocomplete]="patientAuthMode === 'login' ? 'current-password' : 'new-password'" placeholder="At least 12 characters" [minlength]="patientAuthMode === 'register' ? 12 : null" required /></label>
+                <div class="account-actions">
+                  <button class="button button-primary" type="submit">{{ patientAuthMode === 'login' ? 'Sign in securely' : 'Create account' }} <span>→</span></button>
+                  <button class="account-mode" type="button" (click)="patientAuthMode = patientAuthMode === 'login' ? 'register' : 'login'">
+                    {{ patientAuthMode === 'login' ? 'Create an account' : 'Already have an account? Sign in' }}
+                  </button>
+                </div>
+                <div class="demo-login"><strong>Demo patient access</strong><span>alex&#64;example.com</span><span>Carepoint123!</span></div>
+              </form>
+            }
+          </div>
+          @if (patientName()) {
+            <div class="record-columns">
+              <div class="record-group">
+                <div class="record-group-heading"><h3>Appointments</h3><span>{{ patientAppointments().length | number: '2.0' }}</span></div>
+                @for (appointment of patientAppointments(); track appointment.id) {
+                  <article class="record-card">
+                    <div class="record-date">{{ appointment.startTime | date: 'MMM d' }}<small>{{ appointment.startTime | date: 'yyyy' }}</small></div>
+                    <div class="record-info"><strong>{{ appointment.doctorName }}</strong><span>{{ appointment.startTime | date: 'EEE · h:mm a' }}</span></div>
+                    <span class="status-badge" [class.status-cancelled]="appointment.status === 'Cancelled'">{{ appointment.status }}</span>
+                  </article>
+                } @empty { <p class="records-empty">No appointments found for this email.</p> }
+              </div>
+              <div class="record-group">
+                <div class="record-group-heading"><h3>Prescriptions</h3><span>{{ prescriptions().length | number: '2.0' }}</span></div>
+                @for (prescription of prescriptions(); track prescription.id) {
+                  <article class="prescription-card">
+                    <div class="prescription-icon">Rx</div>
+                    <div class="prescription-info"><strong>{{ prescription.medication }}</strong><span>{{ prescription.doctorName }} · {{ prescription.issuedOn | date: 'MMM d, yyyy' }}</span><p>{{ prescription.instructions }}</p></div>
+                  </article>
+                } @empty { <p class="records-empty">No prescriptions found for this email.</p> }
+              </div>
+            </div>
+            @if (loadingRecords) { <div class="inline-message">Refreshing your care history...</div> }
+          }
+        </div>
+      </section>
+    } @else {
+      <section class="clinician-page">
+        @if (!signedInDoctor) {
+          <div class="clinician-intro">
+            <div class="eyebrow"><span class="eyebrow-line"></span> Carepoint for clinicians</div>
+            <h1>Good care<br />goes <em>both ways.</em></h1>
+            <p>Manage your appointment requests and keep your day moving, all from one calm place.</p>
+            <div class="clinician-decoration"><span>✳</span><div class="decor-line"></div><small>YOUR PRACTICE, IN SYNC</small></div>
+          </div>
+          <form class="login-card" (ngSubmit)="loginDoctor()">
+            <div class="login-icon">✦</div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> Welcome back</div>
+            <h2>Sign in to your <em>portal.</em></h2>
+            <p class="login-description">Use your clinician credentials to manage appointment requests.</p>
+            <label><span>WORK EMAIL</span><input name="doctorEmail" [(ngModel)]="doctorEmail" type="email" autocomplete="username" placeholder="name@carepoint.health" required /></label>
+            <label><span>PASSWORD</span><input name="doctorPassword" [(ngModel)]="doctorPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required /></label>
+            <button class="button button-primary login-button" type="submit">Sign in <span>→</span></button>
+            <div class="demo-login"><strong>Demo clinician access</strong><span>doctor&#64;carepoint.health</span><span>Carepoint123!</span></div>
+            <p class="login-foot"><span class="lock-icon">⌑</span> Secure sign-in · Session expires after 8 hours</p>
+          </form>
+        } @else {
+          <div class="doctor-dashboard">
+            <div class="dashboard-top">
+              <div>
+                <div class="eyebrow"><span class="eyebrow-line"></span> Clinician dashboard</div>
+                <h1>Good to see you,<br /><em>{{ lastName(signedInDoctor) }}.</em></h1>
+                <p>Here’s what’s on your schedule. Take a moment to review incoming requests.</p>
+              </div>
+              <button class="button button-outline" (click)="logoutDoctor()">Sign out <span>↗</span></button>
+            </div>
+            <div class="schedule-summary"><span><strong>{{ doctorAppointments().length }}</strong> total appointments</span><span><i class="availability-dot"></i> Your schedule is up to date</span></div>
+            <div class="schedule-list">
+              @for (appointment of doctorAppointments(); track appointment.id) {
+                <article class="schedule-card">
+                  <div class="schedule-time"><strong>{{ appointment.startTime | date: 'h:mm' }}</strong><span>{{ appointment.startTime | date: 'a' }}</span></div>
+                  <div class="schedule-date">{{ appointment.startTime | date: 'EEE, MMM d' }}</div>
+                  <div class="schedule-patient"><strong>{{ appointment.patientName }}</strong><span>{{ appointment.patientEmail }}</span></div>
+                  <span class="status-badge" [class.status-cancelled]="appointment.status === 'Cancelled'" [class.status-accepted]="appointment.status === 'Accepted'">{{ appointment.status }}</span>
+                  @if (appointment.status === 'Pending') {
+                    <div class="schedule-actions">
+                      <button class="button button-accept" (click)="changeAppointmentStatus(appointment, 'Accepted')">Accept</button>
+                      <button class="button button-decline" (click)="changeAppointmentStatus(appointment, 'Cancelled')">Cancel</button>
+                    </div>
+                  } @else { <span class="action-done">{{ appointment.status === 'Accepted' ? 'Confirmed' : 'Closed' }}</span> }
+                </article>
+              } @empty {
+                <div class="empty-state schedule-empty"><span class="empty-icon">✳</span><h3>Your schedule is clear</h3><p>New appointment requests will show up here.</p></div>
+              }
+            </div>
+          </div>
+        }
+      </section>
+    }
+
+    @if (errorMessage) {
+      <div class="toast toast-error" role="alert"><span>!</span>{{ errorMessage }}<button aria-label="Dismiss error" (click)="errorMessage = ''">×</button></div>
+    }
+    @if (successMessage) {
+      <div class="toast toast-success" role="status"><span>✓</span>{{ successMessage }}<button aria-label="Dismiss message" (click)="successMessage = ''">×</button></div>
+    }
+  </main>
+
+  <footer class="footer">
+    <a class="brand footer-brand" href="#" (click)="$event.preventDefault(); showPatientPortal()">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 27s-10-5.8-10-13a5.8 5.8 0 0 1 10-4 5.8 5.8 0 0 1 10 4c0 7.2-10 13-10 13Z" /><path d="M10.5 16h3.2l1.6-3.3 2.4 6 1.7-3h2.1" /></svg></span>
+      <span class="brand-copy">care<span>point</span><small>HEALTH & WELLNESS</small></span>
+    </a>
+    <p>Care that brings you closer to feeling like you.</p>
+    <span class="footer-copyright">© 2026 Carepoint · Healthcare demo</span>
+  </footer>
+</div>
